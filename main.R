@@ -76,7 +76,51 @@ show_statistics <- function(df) {
 
 # ---- MEMBER 5: Charts ----
 plot_pass_fail <- function(df) {
-  cat("Bar Chart: not built yet\n")
+  if (nrow(df) == 0) {
+    cat("No records available for charting.\n")
+    return(invisible(NULL))
+  }
+
+  chart_data <- as.data.frame(
+    table(
+      Program = factor(df$Program, levels = c("BSIT", "BSCS", "BSIS")),
+      Remarks = factor(df$Remarks, levels = c("Passed", "Failed"))
+    )
+  )
+
+  p <- ggplot(chart_data, aes(x = Program, y = Freq, fill = Remarks)) +
+    geom_col(position = "dodge") +
+    scale_fill_manual(
+      values = c(
+        "Passed" = "#00BFC4",
+        "Failed" = "#F8766D"
+      )
+    ) +
+    labs(
+      title = "Passed and Failed Students by Program",
+      x = "Academic Program",
+      y = "No. of Students",
+      fill = "Remarks"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      axis.title = element_text(face = "bold"),
+      legend.title = element_text(face = "bold"),
+      legend.position = "bottom"
+    )
+
+  print(p)
+
+  dir.create("plots", showWarnings = FALSE, recursive = TRUE)
+
+  ggsave(
+    filename = "plots/pass_fail_chart.png",
+    plot = p,
+    dpi = 300
+  )
+
+  invisible(p)
 }
 
 plot_attendance <- function(df) {
