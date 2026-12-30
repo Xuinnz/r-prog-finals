@@ -35,8 +35,60 @@ get_remarks <- function(average) {
 }
 
 # ---- MEMBER 1: Add Record ----
+
+# Keeps asking until the user enters a number from min to max
+ask_number <- function(prompt, min, max, whole = FALSE) {
+  repeat {
+    value <- suppressWarnings(as.numeric(trimws(readline(prompt))))
+    if (!is.na(value) && value >= min && value <= max &&
+        (!whole || value == round(value))) {
+      return(value)
+    }
+    cat("Invalid input. Enter a", if (whole) "whole number" else "number",
+        "from", min, "to", max, "\n")
+  }
+}
+
 add_record <- function(df) {
-  cat("Add Record: not built yet\n")
+  cat("\n--- Add Record ---\n")
+  
+  repeat {
+    full_name <- trimws(readline("Full name: "))
+    if (full_name != "") break
+    cat("Name cannot be empty.\n")
+  }
+  
+  repeat {
+    program <- toupper(trimws(readline("Program (BSIT/BSCS/BSIS): ")))
+    if (program %in% c("BSIT", "BSCS", "BSIS")) break
+    cat("Invalid program. Enter BSIT, BSCS or BSIS.\n")
+  }
+  
+  year_level <- ask_number("Year level (1-4): ", 1, 4, whole = TRUE)
+  midterm    <- ask_number("Midterm grade (0-100): ", 0, 100)
+  final_exam <- ask_number("Final exam grade (0-100): ", 0, 100)
+  attendance <- ask_number("Attendance rate (0-100): ", 0, 100)
+  
+  new_id  <- if (nrow(df) == 0) 2026001L else as.integer(max(df$StudentId) + 1)
+  average <- compute_average(midterm, final_exam)
+  
+  new_record <- data.frame(
+    StudentId      = new_id,
+    FullName       = full_name,
+    Program        = program,
+    YearLevel      = as.integer(year_level),
+    MidtermGrade   = midterm,
+    FinalExamGrade = final_exam,
+    AttendanceRate = attendance,
+    FinalAverage   = average,
+    Remarks        = get_remarks(average),
+    DateRecorded   = Sys.Date(),
+    stringsAsFactors = FALSE
+  )
+  
+  df <- rbind(df, new_record)
+  cat("Record added! ID:", new_id, "| Average:", average,
+      "| Remarks:", new_record$Remarks, "\n")
   df
 }
 
