@@ -59,15 +59,201 @@ load_csv <- function(path = CSV_PATH) {
 }
 
 # ---- MEMBER 3: Update, Delete ----
+
 update_grades <- function(df) {
-  cat("Update Grades: not built yet\n")
-  df
+  
+  # check if there are records
+  if (nrow(df) == 0) {
+    cat("No student records available to update.\n")
+    return(df)
+  }
+  
+  cat("\n=== UPDATE STUDENT GRADES ===\n")
+  
+  # ask for student id
+  repeat {
+    id_input <- trimws(readline("Enter Student ID (or Q to cancel): "))
+    
+    if (toupper(id_input) == "Q") {
+      cat("Update cancelled.\n")
+      return(df)
+    }
+    
+    id_number <- suppressWarnings(as.numeric(id_input))
+    
+    if (is.na(id_number) || !is.finite(id_number) ||
+        id_number != floor(id_number) || id_number < 1) {
+      cat("Invalid Student ID. Please enter a valid ID.\n")
+      next
+    }
+    
+    student_id <- as.integer(id_number)
+    break
+  }
+  
+  # find student record
+  index <- which(df$StudentId == student_id)
+  
+  if (length(index) == 0) {
+    cat("Student ID", student_id, "not found.\n")
+    return(df)
+  }
+  
+  # display current student information
+  cat("\nStudent Record Found:\n")
+  print(df[index, , drop = FALSE])
+  
+  # ask for new Midterm Grade
+  repeat {
+    midterm_input <- trimws(
+      readline("Enter new Midterm Grade (0-100, or Q to cancel): ")
+    )
+    
+    if (toupper(midterm_input) == "Q") {
+      cat("Update cancelled.\n")
+      return(df)
+    }
+    
+    new_midterm <- suppressWarnings(as.numeric(midterm_input))
+    
+    if (is.na(new_midterm) || !is.finite(new_midterm) ||
+        new_midterm < 0 || new_midterm > 100) {
+      cat("Invalid grade. Enter a number from 0 to 100.\n")
+      next
+    }
+    
+    break
+  }
+  
+  # ask for new final exam grade
+  repeat {
+    final_input <- trimws(
+      readline("Enter new Final Exam Grade (0-100, or Q to cancel): ")
+    )
+    
+    if (toupper(final_input) == "Q") {
+      cat("Update cancelled.\n")
+      return(df)
+    }
+    
+    new_final <- suppressWarnings(as.numeric(final_input))
+    
+    if (is.na(new_final) || !is.finite(new_final) ||
+        new_final < 0 || new_final > 100) {
+      cat("Invalid grade. Enter a number from 0 to 100.\n")
+      next
+    }
+    
+    break
+  }
+  
+  # store previous grades
+  old_midterm <- df$MidtermGrade[index]
+  old_final <- df$FinalExamGrade[index]
+  old_average <- df$FinalAverage[index]
+  old_remarks <- df$Remarks[index]
+  
+  # update grades
+  df$MidtermGrade[index] <- new_midterm
+  df$FinalExamGrade[index] <- new_final
+  
+  # recalculate average and remarks
+  df$FinalAverage[index] <- compute_average(
+    new_midterm, new_final
+  )
+  
+  df$Remarks[index] <- get_remarks(
+    df$FinalAverage[index]
+  )
+  
+  # display before & after
+  cat("\n=== GRADE UPDATE SUMMARY ===\n")
+  
+  cat("\nPrevious Grades:\n")
+  cat("Midterm:", old_midterm, "\n")
+  cat("Final Exam:", old_final, "\n")
+  cat("Final Average:", old_average, "\n")
+  cat("Remarks:", old_remarks, "\n")
+  
+  cat("\nUpdated Grades:\n")
+  cat("Midterm:", df$MidtermGrade[index], "\n")
+  cat("Final Exam:", df$FinalExamGrade[index], "\n")
+  cat("Final Average:", df$FinalAverage[index], "\n")
+  cat("Remarks:", df$Remarks[index], "\n")
+  
+  cat("\nStudent grades successfully updated!\n")
+  
+  return(df)
 }
 
+
 delete_record <- function(df) {
-  cat("Delete Record: not built yet\n")
-  df
+  
+  # check if there are records
+  if (nrow(df) == 0) {
+    cat("No student records available to delete.\n")
+    return(df)
+  }
+  
+  cat("\n=== DELETE STUDENT RECORD ===\n")
+  
+  # ask for Student ID
+  repeat {
+    id_input <- trimws(readline("Enter Student ID (or Q to cancel): "))
+    
+    if (toupper(id_input) == "Q") {
+      cat("Deletion cancelled.\n")
+      return(df)
+    }
+    
+    id_number <- suppressWarnings(as.numeric(id_input))
+    
+    if (is.na(id_number) || !is.finite(id_number) ||
+        id_number != floor(id_number) || id_number < 1) {
+      cat("Invalid Student ID. Please enter a valid ID.\n")
+      next
+    }
+    
+    student_id <- as.integer(id_number)
+    break
+  }
+  
+  # find student record
+  index <- which(df$StudentId == student_id)
+  
+  if (length(index) == 0) {
+    cat("Student ID", student_id, "not found.\n")
+    return(df)
+  }
+  
+  # display record before deletion
+  cat("\nStudent Record Found:\n")
+  print(df[index, , drop = FALSE])
+  
+  repeat {
+    confirm <- toupper(trimws(
+      readline("\nAre you sure? (Y/N): ")
+    ))
+    
+    if (confirm == "Y") {
+      break
+    } else if (confirm == "N") {
+      cat("Deletion cancelled. Record was not removed.\n")
+      return(df)
+    } else {
+      cat("Invalid input. Please enter Y or N.\n")
+    }
+  }
+  
+  # delete the selected record
+  df <- df[-index, , drop = FALSE]
+  
+  cat("\nStudent ID", student_id, "successfully deleted!\n")
+  cat("Remaining records:", nrow(df), "\n")
+  
+  return(df)
 }
+
 
 # ---- MEMBER 4: Statistics ----
 show_statistics <- function(df) {
