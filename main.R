@@ -128,11 +128,83 @@ show_statistics <- function(df) {
 
 # ---- MEMBER 5: Charts ----
 plot_pass_fail <- function(df) {
-  cat("Bar Chart: not built yet\n")
+  if (nrow(df) == 0) {
+    cat("No records available for the bar chart.\n")
+    return(invisible(NULL))
+  }
+
+  chart_data <- as.data.frame(
+    table(
+      Program = factor(df$Program, levels = c("BSIT", "BSCS", "BSIS")),
+      Remarks = factor(df$Remarks, levels = c("Passed", "Failed"))
+    )
+  )
+
+  p <- ggplot(chart_data, aes(x = Program, y = Freq, fill = Remarks)) +
+    geom_col(position = "dodge") +
+    scale_fill_manual(
+      values = c(
+        "Passed" = "#00BFC4",
+        "Failed" = "#F8766D"
+      )
+    ) +
+    labs(
+      title = "Passed vs. Failed Students by Program",
+      x = "Academic Program",
+      y = "No. of Students",
+      fill = NULL
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      axis.title = element_text(face = "bold"),
+      legend.position = "bottom"
+    )
+
+  print(p)
+
+  dir.create("plots", showWarnings = FALSE, recursive = TRUE)
+
+  ggsave(
+    filename = "plots/pass_fail_chart.png",
+    plot = p,
+    dpi = 300
+  )
+
+  invisible(p)
 }
 
 plot_attendance <- function(df) {
-  cat("Scatter Plot: not built yet\n")
+  if (nrow(df) == 0) {
+    cat("No records available for the scatter plot.\n")
+    return(invisible(NULL))
+  }
+  
+  p <- ggplot(df, aes(x = AttendanceRate, y = FinalAverage)) +
+    geom_point() +
+    geom_smooth(method = "lm") +
+    labs(
+      title = "Attendance Rate vs. Final Average",
+      x = "Attendance Rate (%)",
+      y = "Final Average"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      axis.title = element_text(face = "bold")
+    )
+  
+  print(p)
+  
+  dir.create("plots", showWarnings = FALSE, recursive = TRUE)
+  
+  ggsave(
+    filename = "plots/attendance_chart.png",
+    plot = p,
+    dpi = 300
+  )
+  
+  invisible(p)
 }
 
 # ---- MAIN MENU (shared) ----
