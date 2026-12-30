@@ -42,20 +42,55 @@ add_record <- function(df) {
 
 # ---- MEMBER 2: View, Search/Filter, Save, Load ----
 view_records <- function(df) {
-  cat("View All Records: not built yet\n")
+  if (nrow(df) == 0) {
+    cat("No records found\n")
+  } else {
+    print(df, row.names = FALSE)
+  }
 }
 
 search_filter <- function(df) {
-  cat("Search/Filter: not built yet\n")
+  if (nrow(df) == 0) {
+    return(view_records(df))
+  }
+
+  program <- trimws(readline("Program (press Enter for all): "))
+  remarks <- trimws(readline("Remarks (Passed/Failed, press Enter for all): "))
+
+  if (program != "") {
+    df <- dplyr::filter(df, toupper(Program) == toupper(program))
+  }
+  if (remarks != "") {
+    df <- dplyr::filter(df, toupper(Remarks) == toupper(remarks))
+  }
+
+  view_records(df)
 }
 
 save_csv <- function(df, path = CSV_PATH) {
-  cat("Save CSV: not built yet\n")
+  if (!dir.exists(dirname(path))) {
+    dir.create(dirname(path), recursive = TRUE)
+  }
+
+  write.csv(df, path, row.names = FALSE)
+  cat("Records saved to", path, "\n")
 }
 
-load_csv <- function(path = CSV_PATH) {
-  cat("Load CSV: not built yet\n")
-  create_empty_records()
+load_csv <- function(path = CSV_PATH, fallback = create_empty_records()) {
+  if (!file.exists(path)) {
+    cat("CSV file not found:", path, "\n")
+    return(fallback)
+  }
+
+  df <- read.csv(path, stringsAsFactors = FALSE)
+  if (nrow(df) == 0) {
+    cat("No records found\n")
+    return(create_empty_records())
+  }
+
+  df$DateRecorded <- as.Date(df$DateRecorded)
+  cat("Records loaded from", path, "\n")
+  df
 }
 
 # ---- MEMBER 3: Update, Delete ----
@@ -107,7 +142,7 @@ main <- function() {
       "4" = student_records <- update_grades(student_records),
       "5" = student_records <- delete_record(student_records),
       "6" = save_csv(student_records),
-      "7" = student_records <- load_csv(),
+      "7" = student_records <- load_csv(fallback = student_records),
       "8" = show_statistics(student_records),
       "9" = {
         plot_pass_fail(student_records)
