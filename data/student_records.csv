@@ -1,10 +1,10 @@
 "StudentId","FullName","Program","YearLevel","MidtermGrade","FinalExamGrade","AttendanceRate","FinalAverage","Remarks","DateRecorded"
-2026001,"Sample Student A","BSIT",1,88,90,95,89.2,"Passed",2026-12-30
-2026002,"Sample Student B","BSIT",2,70,72,84,71.2,"Failed",2026-12-30
-2026003,"Sample Student C","BSIT",3,62,68,68,65.6,"Failed",2026-12-30
-2026004,"Sample Student D","BSIT",3,91,94,98,92.8,"Passed",2026-12-30
-2026005,"Sample Student E","BSCS",1,79,82,88,80.8,"Passed",2026-12-30
-2026006,"Sample Student F","BSCS",2,58,64,62,61.6,"Failed",2026-12-30
-2026007,"Sample Student G","BSCS",4,94,96,97,95.2,"Passed",2026-12-30
-2026008,"Sample Student H","BSIS",1,70,74,76,72.4,"Failed",2026-12-30
-2026010,"Sample Student J","BSIS",4,66,81,80,75,"Passed",2026-12-30
+2026001,"Red Tagura","BSIT",1,88,90,95,89.2,"Passed",2027-01-02
+2026002,"John De Vera","BSIT",2,70,72,84,71.2,"Failed",2027-01-02
+2026003,"Jhon Ilao","BSIT",3,62,68,68,65.6,"Failed",2027-01-02
+2026004,"Cyhron Coronacion","BSIT",3,91,94,98,92.8,"Passed",2027-01-02
+2026005,"Cyrus Silvor","BSCS",1,79,82,88,80.8,"Passed",2027-01-02
+2026006,"Gabriel Tagura","BSCS",2,58,64,62,61.6,"Failed",2027-01-02
+2026007,"Alejandro De Vera","BSCS",4,94,96,97,95.2,"Passed",2027-01-02
+2026008,"Roy Ilao","BSIS",1,70,74,76,72.4,"Failed",2027-01-02
+2026010,"Joseph Silvor","BSIS",4,66,81,80,75,"Passed",2027-01-02
